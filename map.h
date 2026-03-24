@@ -1,43 +1,43 @@
 #pragma once
+#include<utility>
 
 enum Color {
     RED,
     BLACK,
 };
 
-template<class T>
+template<class K,class V>
 struct Node {
-    T data;
+    K key;
+    V value;
     Color color;
-    Node<T>* left, right, parent;
+    Node<K,V>* left;
+    Node<K,V>* right;
+    Node<K,V>* parent;
 
-    Node(T data);
+    Node(K key, V value);
     Node();
-    Node<T>* getUncle();
-    Node<T>* getSibling();
 };
 
-template<class T>
+template<class K,class V>
 class Map {
 private: 
-    Node<T>* root;
-    Node<T>* null;
-    void rightRotate(Node<T>* node);
-    void leftRotate(Node<T>* node);
-    void balanceTree(Node<T>* node);
-    Node<T>* successor(Node<T>* node);
-    Node<T>* ReplaceNode(Node<T>* node);
-    Node<T>* getRoot();
-    void redBlackTransplant(Node<T>* u,Node<T>* v);
-    Node<T>* getMinimumNode(Node<T>* node);
-    Node<T>* getMaximumNode(Node<T>* node);
-    Node<T>* predecessor(Node<T>* node);
-    void balanceDelete(Node<T>* node)
+    Node<K,V>* root;
+    Node<K,V>* null;
+    void rightRotate(Node<K,V>* node);
+    void leftRotate(Node<K,V>* node);
+    void balanceInsert(Node<K,V>* node);
+    Node<K,V>* successor(Node<K,V>* node);
+    Node<K,V>* ReplaceNode(Node<K,V>* node);
+    void redBlackTransplant(Node<K,V>* u,Node<K,V>* v);
+    Node<K,V>* getMinimumNode(Node<K,V>* node);
+    Node<K,V>* getMaximumNode(Node<K,V>* node);
+    Node<K,V>* predecessor(Node<K,V>* node);
+    void balanceDelete(Node<K,V>* node);
 
 public:
     Map();
-    void insert(T data);
-    void Map<T>::deleteNode(T data)
-
-
+    void insert(K key,V value);
+    void erase(K key);
+    V find(K key);
 };
