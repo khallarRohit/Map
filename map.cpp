@@ -242,6 +242,30 @@ void Map<K,V>::balanceDelete(Node<K,V>* node){
     node->color = BLACK;
 }
 
+template<class K,class V>
+void Map<K,V>::destroyTree(Node<K,V>* node){
+    if(node != null){
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+}
+
+template<class K,class V>
+void Map<K,V>::copyTree(Node<K,V>*& thisNode, Node<K,V>* otherNode, Node<K,V>* parent, Node<K,V>* otherNull){
+    if(otherNode == otherNull){
+        thisNode = this->null;
+        return;
+    }
+
+    thisNode = new Node<K,V>(otherNode->key, otherNode->value);
+    thisNode->color = otherNode->color;
+    thisNode->parent = parent;
+    
+    copyTree(thisNode->left, otherNode->left, thisNode, otherNull);
+    copyTree(thisNode->right, otherNode->right, thisNode, otherNull);
+}
+
 
 /***********************************************************************************************/
 
@@ -253,10 +277,124 @@ void Map<K,V>::balanceDelete(Node<K,V>* node){
 /**********************************PUBLIC MAP FUNCTIONS*****************************************/
 
 template<class K,class V>
-Map<K,V>::Map() {
+Map<K,V>::Map(){
     null = new Node<K,V>();
     null->color = BLACK;
     root = null;
+}
+
+template<class K,class V>
+Map<K,V>::~Map(){
+    destroyTree(root);
+    delete null;
+}
+
+template<class K, class V>
+Map<K,V>::Map(const Map& map) {
+    null = new Node<K,V>();
+    null->color = BLACK;
+    root = null;
+    _size = map._size;
+    copyTree(root, map.root, nullptr, map.null);
+}
+
+template<class K, class V>
+Map<K,V>& Map<K,V>::operator=(const Map& map) {
+    if (this != &map) {
+        clear();
+        _size = map._size;
+        copyTree(root, map.root, nullptr, map.null);
+    }
+    return *this;
+}
+
+// Move Constructor
+template<class K, class V>
+Map<K,V>::Map(Map&& map) noexcept : root(map.root), null(map.null), _size(other._size) {
+    map.null = new Node<K,V>();
+    map.null->color = BLACK;
+    map.root = map.null;
+    map._size = 0;
+}
+
+// Move Assignment Operator
+template<class K, class V>
+Map<K,V>& Map<K,V>::operator=(Map&& map) noexcept {
+    if (this != &map) {
+        destroyTree(root);
+        delete null;
+
+        root = map.root;
+        null = map.null;
+        _size = map._size;
+
+        map.null = new Node<K,V>();
+        map.null->color = BLACK;
+        map.root = map.null;
+        map._size = 0;
+    }
+    return *this;
+}
+
+template<class K, class V>
+void Map<K,V>::clear(){
+    destroyTree(root);
+    root = null;
+    _size = 0;
+}
+
+template<class K, class V>
+V& Map<K,V>::operator[](const K& key) {
+    Node<K,V>* curr = root;
+    Node<K,V>* prev = nullptr;
+
+    while (curr != null) {
+        prev = curr;
+        if (key == curr->key) {
+            return curr->value; 
+        } else if (key < curr->key) {
+            curr = curr->left;
+        } else {
+            curr = curr->right;
+        }
+    }
+
+    // If we reach here, it's not in the map. Insert a default-constructed value.
+    insert(key, V{}); 
+    
+    // Find and return a reference to the newly inserted node.
+    // (Note: A more optimized version would have `insert` return a pointer to the new node directly).
+    curr = root;
+    while (curr != null) {
+        if (key == curr->key) return curr->value;
+        else if (key < curr->key) curr = curr->left;
+        else curr = curr->right;
+    }
+    throw std::runtime_error("Insertion failed during operator[]");
+}
+
+// at(): Access with bounds checking
+template<class K, class V>
+V& Map<K,V>::at(const K& key) {
+    Node<K,V>* curr = root;
+    while(curr != null){
+        if(key == curr->key) return curr->value;
+        else if(key < curr->key) curr = curr->left;
+        else curr = curr->right;
+    }
+    throw std::out_of_range("Map::at - Key not found");
+}
+
+// const at(): For reading from const Maps
+template<class K, class V>
+const V& Map<K,V>::at(const K& key) const {
+    Node<K,V>* curr = root;
+    while(curr != null){
+        if(key == curr->key) return curr->value;
+        else if(key < curr->key) curr = curr->left;
+        else curr = curr->right;
+    }
+    throw std::out_of_range("Map::at - Key not found");
 }
 
 template<class K,class V>
